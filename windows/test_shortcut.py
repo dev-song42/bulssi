@@ -1,4 +1,5 @@
 """Exercise the packaged tray app on an isolated Windows Actions runner."""
+from contextlib import contextmanager
 import ctypes as ct
 from ctypes import wintypes as w
 from pathlib import Path
@@ -62,6 +63,30 @@ def command(hwnd, action):
     assert post(hwnd, WM_COMMAND, action, 0)
 
 
+@contextmanager
+def other_foreground():
+    # A fresh runner may return focus to the tray owner when its dialog closes.
+    # Put a real, separate-process window under the cursor and click to focus it.
+    create = api("CreateWindowExW", w.HWND, w.DWORD, w.LPCWSTR, w.LPCWSTR, w.DWORD,
+                 ct.c_int, ct.c_int, ct.c_int, ct.c_int, w.HWND, w.HMENU, w.HINSTANCE, w.LPVOID)
+    destroy = api("DestroyWindow", w.BOOL, w.HWND)
+    move = api("SetCursorPos", w.BOOL, ct.c_int, ct.c_int)
+    mouse = api("mouse_event", None, w.DWORD, w.DWORD, w.DWORD, w.DWORD, ct.c_size_t)
+    # WS_EX_TOPMOST and WS_POPUP | WS_VISIBLE make the click independent of Explorer.
+    window = create(8, "STATIC", "Bulssi shortcut test", 0x90000000, 20, 20, 180, 80,
+                    None, None, None, None)
+    assert window
+    try:
+        assert move(60, 50)
+        mouse(2, 0, 0, 0, 0)
+        mouse(4, 0, 0, 0, 0)
+        wait(lambda: foreground() == window, "Could not focus the other app")
+        yield
+        assert foreground() == window, "Bulssi stole focus"
+    finally:
+        destroy(window)
+
+
 def press(key):
     for code in (0x11, 0x12, key):
         keyboard(code, 0, 0, 0)
@@ -109,11 +134,11 @@ def exercise(exe, second_launch):
                 closed(title)
             finally:
                 unregister(None, 19)
-            assert pid(foreground()) != process.pid
-            press(B)
-            state("직접 끌 때까지")
-            press(B)
-            state("꺼짐")
+            with other_foreground():
+                press(B)
+                state("직접 끌 때까지")
+                press(B)
+                state("꺼짐")
             settings = dialog(OPEN_SHORTCUT, title)
             send(get_child(settings, FIELD), HKM_SETHOTKEY, J | CTRL_ALT << 8, 0)
             command(settings, OK)
