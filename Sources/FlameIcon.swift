@@ -3,6 +3,27 @@ import AppKit
 enum FlameIcon {
     static let frameCount = 18
 
+    static func countdownText(minutes: Int) -> String {
+        let hours = minutes / 60
+        return (hours < 10 ? "0" : "") + String(hours) + String(format: ":%02d", minutes % 60)
+    }
+
+    static func withCountdown(_ flame: NSImage, label: String) -> NSImage {
+        let text = NSAttributedString(string: label, attributes: [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .semibold),
+            .foregroundColor: NSColor.black
+        ])
+        let width = ceil(text.size().width) + 2
+        let image = NSImage(size: NSSize(width: width, height: 22), flipped: false) { _ in
+            let iconRect = NSRect(x: (width - 13) / 2, y: 9, width: 13, height: 13)
+            flame.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1)
+            text.draw(at: NSPoint(x: (width - text.size().width) / 2, y: -1))
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
     static func image(frame: Int?) -> NSImage {
         let image = NSImage(size: NSSize(width: 21, height: 21), flipped: true) { _ in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }

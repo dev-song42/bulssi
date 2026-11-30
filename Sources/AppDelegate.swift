@@ -6,8 +6,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var panel = TimerPanel()
     private let logs = FlameIcon.image(frame: nil)
     private let flames = (0..<FlameIcon.frameCount).map { FlameIcon.image(frame: $0) }
+    private var displayedFlames: [NSImage] = []
+    private var countdownTick: Timer?
     private var animation: Timer?
     private var frame = 0
+
+    private(set) lazy var statusMenu: NSMenu = {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        menu.addItem(withTitle: stateDescription, action: #selector(toggle), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "타이머 설정…", action: #selector(showTimer), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "불씨 종료", action: #selector(quit), keyEquivalent: "").target = self
+        return menu
+    }()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -28,22 +41,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         refresh()
     }
 
-    @objc private func woke() { session.expireIfDue() }
+    @objc private func woke() {
+        session.expireIfDue()
+        refresh()
+    }
 
     @objc private func clicked(_ button: NSStatusBarButton) {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
-            let menu = NSMenu()
-            menu.autoenablesItems = false
-            menu.addItem(withTitle: stateDescription, action: nil, keyEquivalent: "").isEnabled = false
-            menu.addItem(.separator())
-            menu.addItem(withTitle: "타이머 설정…", action: #selector(showTimer), keyEquivalent: "").target = self
-            menu.addItem(.separator())
-            menu.addItem(withTitle: "불씨 종료", action: #selector(quit), keyEquivalent: "").target = self
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY - 2), in: button)
+            statusMenu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY - 2), in: button)
         } else {
-            do { try session.toggle() } catch { showError(error) }
+            toggle()
         }
+    }
+
+    @objc private func toggle() {
+        do { try session.toggle() } catch { showError(error) }
     }
 
     private var stateDescription: String {
@@ -62,18 +75,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         animation?.invalidate()
         animation = nil
         frame = 0
-        button.image = session.isOn ? flames[0] : logs
-        button.toolTip = "불씨 · \(stateDescription)\n클릭: 켜기/끄기 · 우클릭: 타이머"
+        statusMenu.items[0].title = session.deadline == nil ? stateDescription : "켜짐 · \(stateDescription)"
+        updateCountdown()
+        button.toolTip = "불씨 · \(stateDescription)\n클릭: 켜기/끄기 · 우클릭: 메뉴"
         button.setAccessibilityLabel("불씨 · \(stateDescription)")
         guard session.isOn, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
         let timer = Timer(timeInterval: 0.12, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.frame = (self.frame + 1) % self.flames.count
-            self.item.button?.image = self.flames[self.frame]
+            self.item.button?.image = self.displayedFlames[self.frame]
         }
         timer.tolerance = 0.025
         RunLoop.main.add(timer, forMode: .common)
         animation = timer
+    }
+
+    private func updateCountdown() {
+        countdownTick?.invalidate()
+        countdownTick = nil
+        guard let deadline = session.deadline else {
+            displayedFlames = flames
+            item.length = NSStatusItem.squareLength
+            item.button?.image = session.isOn ? flames[frame] : logs
+            return
+        }
+
+        let minutes = max(0, Int(ceil(deadline.timeIntervalSinceNow / 60)))
+        let label = FlameIcon.countdownText(minutes: minutes)
+        displayedFlames = flames.map { FlameIcon.withCountdown($0, label: label) }
+        let image = displayedFlames[frame]
+        item.length = image.size.width + 12
+        item.button?.image = image
+        guard minutes > 0 else { return }
+
+        let nextChange = deadline.addingTimeInterval(-Double(minutes - 1) * 60)
+        let timer = Timer(fire: nextChange, interval: 0, repeats: false) { [weak self] _ in
+            self?.updateCountdown()
+        }
+        countdownTick = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
 
     @objc private func showTimer() {
@@ -88,6 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationWillTerminate(_ notification: Notification) {
         animation?.invalidate()
+        countdownTick?.invalidate()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         session.onChange = nil
         try? session.stop()
