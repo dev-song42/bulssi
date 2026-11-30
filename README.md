@@ -8,8 +8,8 @@
 
 - **[Mac 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)**<br>
   Apple Silicon(M 시리즈) · macOS 13 이상 · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/latest)
-- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.2.1-windows-beta.1/Bulssi-windows-x64.zip)**<br>
-  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.2.1-windows-beta.1)
+- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.3.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
+  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.3.0-windows-beta.1)
 
 ## 설치와 첫 실행
 
@@ -32,7 +32,7 @@
 2. 폴더 안의 **Bulssi.exe**를 더블클릭하세요. 처음에는 꺼진 상태로 시작합니다.
 3. 작업 표시줄 시계 옆에서 장작 아이콘을 찾으세요. 보이지 않으면 **숨겨진 아이콘 표시(⌃)**를 열어 보세요.
 
-Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Windows 환경에서 배포 ZIP의 앱이 시작되는 것까지 확인했습니다. 실제 Windows 노트북의 화면 잠금·절전 동작은 아직 검증하지 않았습니다.
+Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Windows 환경에서 배포 ZIP을 풀어 앱 실행과 전역 단축키의 켜기·끄기, 재실행 후 복원을 확인했습니다. 실제 Windows 노트북의 화면 잠금·절전 동작은 아직 검증하지 않았습니다.
 
 ## 사용법
 
@@ -41,6 +41,16 @@ Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Wind
 - **시간을 정해 둘 때** — 우클릭 → **타이머 설정…**에서 시간과 분을 입력하고 **시작**을 누르세요. 시간이 다 되면 자동으로 꺼지고, 도중에 직접 끄면 타이머도 취소됩니다.
 
 남은 시간은 **Mac에서는 모닥불 아래**, **Windows에서는 아이콘 위에 마우스를 올리거나 우클릭**하면 보여요. `01:30`은 1시간 30분을 뜻하고, 마지막 1분은 `00:01`로 표시됩니다. 종료 시각은 두 플랫폼 모두 우클릭 메뉴에서 확인할 수 있어요.
+
+### 단축키로 켜고 끄기
+
+1. Mac 메뉴 막대 또는 Windows 시계 옆의 불씨를 우클릭하고 **단축키 설정…**을 여세요.
+2. 원하는 키 조합을 누른 뒤 **저장**하세요. Mac은 `⌘`, `⌃`, `⌥` 중 하나 이상을 포함하세요(예: `⌃⌥B`). Windows는 `Ctrl` 또는 `Alt`를 포함하세요(예: `Ctrl + Alt + B`).
+3. 불씨가 실행 중이면 다른 앱을 쓰다가도 그 조합으로 불씨를 켜고 끌 수 있어요. 타이머 도중에 끄면 타이머도 취소됩니다.
+
+단축키는 처음에는 비어 있고, 한 번 저장하면 불씨를 다시 열어도 유지돼요. 바꾸려면 같은 메뉴에서 새 조합을 저장하고, 더 이상 쓰지 않으려면 **해제**를 누르세요. 이미 사용 중인 조합은 다른 키로 바꿔 주세요.
+
+### 화면 예시
 
 **Mac 메뉴 막대**
 
