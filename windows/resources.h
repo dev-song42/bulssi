@@ -1,0 +1,7 @@
+#define ID_APP_ICON 100
+#define ID_LOGS 101
+#define ID_FIRST_FLAME 110
+#define FLAME_COUNT 18
+#define ID_TIMER_DIALOG 200
+#define ID_HOURS 201
+#define ID_MINUTES 202

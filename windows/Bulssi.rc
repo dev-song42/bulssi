@@ -1,0 +1,62 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "resources.h"
+
+ID_APP_ICON ICON "icons/flame-00.ico"
+ID_LOGS ICON "icons/logs.ico"
+110 ICON "icons/flame-00.ico"
+111 ICON "icons/flame-01.ico"
+112 ICON "icons/flame-02.ico"
+113 ICON "icons/flame-03.ico"
+114 ICON "icons/flame-04.ico"
+115 ICON "icons/flame-05.ico"
+116 ICON "icons/flame-06.ico"
+117 ICON "icons/flame-07.ico"
+118 ICON "icons/flame-08.ico"
+119 ICON "icons/flame-09.ico"
+120 ICON "icons/flame-10.ico"
+121 ICON "icons/flame-11.ico"
+122 ICON "icons/flame-12.ico"
+123 ICON "icons/flame-13.ico"
+124 ICON "icons/flame-14.ico"
+125 ICON "icons/flame-15.ico"
+126 ICON "icons/flame-16.ico"
+127 ICON "icons/flame-17.ico"
+
+ID_TIMER_DIALOG DIALOGEX 0, 0, 184, 83
+STYLE DS_CENTER | DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "불씨 타이머"
+FONT 9, "맑은 고딕"
+BEGIN
+    LTEXT "얼마 뒤에 불씨를 끌까요?", -1, 10, 8, 160, 12
+    EDITTEXT ID_HOURS, 10, 26, 44, 15, ES_NUMBER | ES_RIGHT | ES_AUTOHSCROLL
+    LTEXT "시간", -1, 58, 29, 22, 12
+    EDITTEXT ID_MINUTES, 85, 26, 44, 15, ES_NUMBER | ES_RIGHT | ES_AUTOHSCROLL
+    LTEXT "분", -1, 133, 29, 18, 12
+    DEFPUSHBUTTON "시작", IDOK, 84, 58, 42, 15
+    PUSHBUTTON "취소", IDCANCEL, 132, 58, 42, 15
+END
+
+1 VERSIONINFO
+FILEVERSION 0,2,0,1
+PRODUCTVERSION 0,2,0,1
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS VS_FF_PRERELEASE
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041204b0"
+        BEGIN
+            VALUE "FileDescription", "불씨 Windows 베타"
+            VALUE "FileVersion", "0.2.0-beta.1"
+            VALUE "ProductName", "불씨"
+            VALUE "ProductVersion", "0.2.0-beta.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0412, 1200
+    END
+END

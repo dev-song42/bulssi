@@ -1,0 +1,49 @@
+name: Windows build and launch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Windows x64 app
+        run: |
+          cmake -S windows -B build -A x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release
+
+      - name: Package and launch the executable from the ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -LiteralPath build/Release/Bulssi.exe -DestinationPath Bulssi-windows-x64.zip
+          $folder = Join-Path $env:RUNNER_TEMP 'bulssi-launch'
+          Expand-Archive -LiteralPath Bulssi-windows-x64.zip -DestinationPath $folder
+          $exe = Join-Path $folder 'Bulssi.exe'
+          $process = Start-Process -FilePath $exe -PassThru
+          try {
+            if (-not $process.WaitForInputIdle(15000)) { throw "The Windows message loop did not start." }
+            Start-Sleep -Seconds 3
+            $process.Refresh()
+            if ($process.HasExited) { throw "Bulssi exited during startup (code $($process.ExitCode))." }
+            Write-Host "Started packaged Bulssi.exe; UI message loop ready. Version $((Get-Item $exe).VersionInfo.ProductVersion)"
+          } finally {
+            if (-not $process.HasExited) { Stop-Process -Id $process.Id -Force }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bulssi-windows-x64
+          path: Bulssi-windows-x64.zip
+          if-no-files-found: error

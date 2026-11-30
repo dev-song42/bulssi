@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.21)
+project(BulssiWindows LANGUAGES CXX RC)
+add_executable(Bulssi WIN32 main.cpp Bulssi.rc)
+target_compile_features(Bulssi PRIVATE cxx_std_17)
+target_compile_definitions(Bulssi PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+set_property(TARGET Bulssi PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+target_compile_options(Bulssi PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/utf-8>)
+target_link_libraries(Bulssi PRIVATE shell32 user32)
