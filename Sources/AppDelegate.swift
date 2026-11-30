@@ -4,6 +4,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let session = WakeSession()
     private var item: NSStatusItem!
     private lazy var panel = TimerPanel()
+    private let shortcuts = GlobalShortcut()
+    private lazy var shortcutPanel = ShortcutPanel(shortcuts: shortcuts)
+    private var shortcutError: String?
     private let logs = FlameIcon.image(frame: nil)
     private let flames = (0..<FlameIcon.frameCount).map { FlameIcon.image(frame: $0) }
     private var displayedFlames: [NSImage] = []
@@ -17,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: stateDescription, action: #selector(toggle), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "타이머 설정…", action: #selector(showTimer), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "단축키 설정…", action: #selector(showShortcuts), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "불씨 종료", action: #selector(quit), keyEquivalent: "").target = self
         return menu
@@ -33,6 +37,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             do { try self.session.start(for: duration); return true }
             catch { self.showError(error); return false }
         }
+        shortcuts.onPress = { [weak self] in
+            guard let self else { return }
+            if self.shortcutPanel.isKeyWindow { self.shortcutPanel.selectCurrent() }
+            else { self.toggle() }
+        }
+        do { try shortcuts.restore() }
+        catch { shortcutError = error.localizedDescription }
         session.onChange = { [weak self] in self?.refresh() }
         session.onError = { [weak self] in self?.showError($0) }
         let workspace = NSWorkspace.shared.notificationCenter
@@ -114,6 +125,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         countdownTick = timer
         RunLoop.main.add(timer, forMode: .common)
+    }
+
+    @objc private func showShortcuts() {
+        if let button = item.button {
+            shortcutPanel.show(below: button, error: shortcutError)
+            shortcutError = nil
+        }
     }
 
     @objc private func showTimer() {

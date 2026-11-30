@@ -36,9 +36,22 @@ BEGIN
     DEFPUSHBUTTON "시작", IDOK, 95, 49, 42, 15
 END
 
+ID_SHORTCUT_DIALOG DIALOGEX 0, 0, 210, 91
+STYLE DS_CENTER | DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "불씨 단축키"
+FONT 9, "맑은 고딕"
+BEGIN
+    LTEXT "단축키", -1, 9, 8, 190, 10
+    CONTROL "", ID_CHORD, "msctls_hotkey32", WS_TABSTOP | WS_BORDER, 9, 21, 192, 16
+    LTEXT "Ctrl 또는 Alt를 포함한 키 조합을 눌러 주세요.", ID_SHORTCUT_HINT, 9, 42, 192, 22
+    PUSHBUTTON "해제", ID_CLEAR_SHORTCUT, 9, 68, 40, 15
+    PUSHBUTTON "취소", IDCANCEL, 116, 68, 40, 15
+    DEFPUSHBUTTON "저장", IDOK, 161, 68, 40, 15
+END
+
 1 VERSIONINFO
-FILEVERSION 0,2,1,1
-PRODUCTVERSION 0,2,1,1
+FILEVERSION 0,3,0,1
+PRODUCTVERSION 0,3,0,1
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS VS_FF_PRERELEASE
 FILEOS VOS_NT_WINDOWS32
@@ -49,9 +62,9 @@ BEGIN
         BLOCK "041204b0"
         BEGIN
             VALUE "FileDescription", "불씨 Windows 베타"
-            VALUE "FileVersion", "0.2.1-beta.1"
+            VALUE "FileVersion", "0.3.0-beta.1"
             VALUE "ProductName", "불씨"
-            VALUE "ProductVersion", "0.2.1-beta.1"
+            VALUE "ProductVersion", "0.3.0-beta.1"
         END
     END
     BLOCK "VarFileInfo"

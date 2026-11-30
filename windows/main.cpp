@@ -8,12 +8,13 @@
 #include <ctime>
 #include <string>
 #include "resources.h"
+#include "shortcut.h"
 
 namespace {
 constexpr wchar_t windowClass[] = L"Bulssi.TrayWindow";
 constexpr UINT trayMessage = WM_APP + 1;
 constexpr UINT_PTR clockId = 1;
-enum Command { toggle = 1, setTimer, quit };
+enum Command { toggle = 1, setTimer, quit, setShortcut };
 
 struct TrayApp {
     HWND window{};
@@ -26,6 +27,7 @@ struct TrayApp {
     bool modernTray = false;
     unsigned frame = 0;
     ULONGLONG deadline = 0; // Monotonic milliseconds; zero means no timer.
+    std::wstring lastTip;
     unsigned hoursInput = 0;
     unsigned minutesInput = 30;
 
@@ -67,6 +69,10 @@ struct TrayApp {
         data.uFlags = NIF_ICON | NIF_TIP | NIF_SHOWTIP;
         data.hIcon = on ? flames[frame] : logs;
         const auto tip = L"불씨 · " + status();
+        if (tip != lastTip) {
+            SetWindowTextW(window, tip.c_str());
+            lastTip = tip;
+        }
         wcscpy_s(data.szTip, tip.c_str());
         if (add) {
             data.uFlags |= NIF_MESSAGE;
@@ -200,6 +206,7 @@ void showMenu(POINT point) {
     AppendMenuW(menu, MF_STRING, toggle, app.menuStatus().c_str());
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, setTimer, L"타이머 설정…");
+    AppendMenuW(menu, MF_STRING, setShortcut, L"단축키 설정…");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, quit, L"불씨 종료");
     SetForegroundWindow(app.window);
@@ -207,7 +214,12 @@ void showMenu(POINT point) {
                                         point.x, point.y, app.window, nullptr);
     DestroyMenu(menu);
     PostMessageW(app.window, WM_NULL, 0, 0);
+    if (command) SendMessageW(app.window, WM_COMMAND, command, 0);
+}
+
+void handleCommand(UINT command) {
     switch (command) {
+        case setShortcut: showShortcutSettings(app.window, app.instance); break;
         case toggle: app.change(!app.on); break;
         case setTimer: DialogBoxW(app.instance, MAKEINTRESOURCEW(ID_TIMER_DIALOG),
                                   app.window, timerDialog); break;
@@ -233,10 +245,15 @@ LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
             }
             return 0;
         }
+        case WM_COMMAND: handleCommand(LOWORD(wp)); return 0;
+        case WM_HOTKEY:
+            if (shouldToggleForShortcut(wp, lp)) app.change(!app.on);
+            return 0;
         case WM_TIMER: if (wp == clockId) app.tick(); return 0;
         case WM_SETTINGCHANGE: app.refreshAnimationSetting(); return 0;
         case WM_CLOSE: DestroyWindow(window); return 0;
         case WM_DESTROY: {
+            releaseShortcut(window);
             KillTimer(window, clockId);
             if (app.on) SetThreadExecutionState(ES_CONTINUOUS);
             auto data = app.notification();
@@ -274,6 +291,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     app.window = CreateWindowExW(WS_EX_TOOLWINDOW, windowClass, L"불씨", WS_POPUP,
                                  0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
     if (!app.window) return 1;
+    restoreShortcut(app.window);
     app.taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     app.refreshAnimationSetting();
     app.drawTray(true);
