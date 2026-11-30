@@ -6,10 +6,10 @@
 
 ## 다운로드
 
-- **[Mac용 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)**<br>
+- **[Mac 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)**<br>
   Apple Silicon(M 시리즈) · macOS 13 이상 · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/latest)
-- **[Windows 베타 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.2.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
-  Windows 11 x64 (Intel·AMD) · [베타 릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.2.0-windows-beta.1)
+- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.2.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
+  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.2.0-windows-beta.1)
 
 ## 설치와 첫 실행
 
@@ -32,7 +32,7 @@
 2. 폴더 안의 **Bulssi.exe**를 더블클릭하세요. 처음에는 꺼진 상태로 시작합니다.
 3. 작업 표시줄 시계 옆에서 장작 아이콘을 찾으세요. 보이지 않으면 **숨겨진 아이콘 표시(⌃)**를 열어 보세요.
 
-Windows 베타는 코드 서명되지 않았습니다. GitHub Actions의 Windows 환경에서 배포 ZIP의 앱이 시작되는 것까지 확인했습니다. 실제 Windows 노트북의 화면 잠금·절전 동작은 아직 검증하지 않았습니다.
+Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Windows 환경에서 배포 ZIP의 앱이 시작되는 것까지 확인했습니다. 실제 Windows 노트북의 화면 잠금·절전 동작은 아직 검증하지 않았습니다.
 
 ## 사용법
 
@@ -42,4 +42,10 @@ Windows 베타는 코드 서명되지 않았습니다. GitHub Actions의 Windows
 
 남은 시간은 **Mac에서는 모닥불 아래**, **Windows에서는 아이콘 위에 마우스를 올리거나 우클릭**하면 보여요. `01:30`은 1시간 30분을 뜻하고, 마지막 1분은 `00:01`로 표시됩니다. 종료 시각은 두 플랫폼 모두 우클릭 메뉴에서 확인할 수 있어요.
 
+**Mac 메뉴 막대**
+
 ![Mac 메뉴 막대 예시. 왼쪽은 우클릭 메뉴의 켜짐 항목, 오른쪽은 모닥불 아래에 표시된 남은 시간 01:30](docs/images/menu-timer.gif)
+
+**Windows 알림 영역** · 시계 옆 모닥불에 마우스를 올렸을 때의 예시입니다.
+
+![Windows 작업 표시줄 예시. 시계 옆 모닥불에 마우스를 올리면 ‘불씨 · 켜짐 · 01:30 남음’이 표시됩니다.](docs/images/windows-tray.png)
