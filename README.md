@@ -4,11 +4,12 @@
 
 불씨는 컴퓨터의 자동 절전을 막아 주는 작은 모닥불입니다. Mac에서는 메뉴 막대, Windows에서는 시계 옆 알림 영역의 장작을 클릭하세요. 노트북 덮개를 열어 둔 채 화면을 잠그면, 화면이 꺼져도 로컬 에이전트가 작업을 이어갈 수 있습니다. 빌드나 다운로드를 켜 두고 자리를 비울 때도 쓸 수 있어요.
 
-| Mac | Windows 베타 |
-| --- | --- |
-| **[Mac용 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)** | **[Windows용 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.2.0-windows-beta.1/Bulssi-windows-x64.zip)** |
-| Apple Silicon(M 시리즈) · macOS 13 이상 | Windows 11 x64용 (Intel·AMD) |
-| [Mac 릴리스 노트](https://github.com/dev-song42/bulssi/releases/latest) | [Windows 베타 릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.2.0-windows-beta.1) |
+## 다운로드
+
+- **[Mac용 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)**<br>
+  Apple Silicon(M 시리즈) · macOS 13 이상 · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/latest)
+- **[Windows 베타 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.2.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
+  Windows 11 x64 (Intel·AMD) · [베타 릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.2.0-windows-beta.1)
 
 ## 설치와 첫 실행
 
