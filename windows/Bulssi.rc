@@ -23,23 +23,22 @@ ID_LOGS ICON "icons/logs.ico"
 126 ICON "icons/flame-16.ico"
 127 ICON "icons/flame-17.ico"
 
-ID_TIMER_DIALOG DIALOGEX 0, 0, 184, 83
+ID_TIMER_DIALOG DIALOGEX 0, 0, 146, 72
 STYLE DS_CENTER | DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
 CAPTION "불씨 타이머"
 FONT 9, "맑은 고딕"
 BEGIN
-    LTEXT "얼마 뒤에 불씨를 끌까요?", -1, 10, 8, 160, 12
-    EDITTEXT ID_HOURS, 10, 26, 44, 15, ES_NUMBER | ES_RIGHT | ES_AUTOHSCROLL
-    LTEXT "시간", -1, 58, 29, 22, 12
-    EDITTEXT ID_MINUTES, 85, 26, 44, 15, ES_NUMBER | ES_RIGHT | ES_AUTOHSCROLL
-    LTEXT "분", -1, 133, 29, 18, 12
-    DEFPUSHBUTTON "시작", IDOK, 84, 58, 42, 15
-    PUSHBUTTON "취소", IDCANCEL, 132, 58, 42, 15
+    LTEXT "시간", -1, 9, 8, 58, 10
+    EDITTEXT ID_HOURS, 9, 21, 59, 17, ES_NUMBER | ES_RIGHT | ES_AUTOHSCROLL
+    LTEXT "분", -1, 78, 8, 58, 10
+    EDITTEXT ID_MINUTES, 78, 21, 59, 17, ES_NUMBER | ES_RIGHT | ES_AUTOHSCROLL
+    PUSHBUTTON "취소", IDCANCEL, 50, 49, 40, 15
+    DEFPUSHBUTTON "시작", IDOK, 95, 49, 42, 15
 END
 
 1 VERSIONINFO
-FILEVERSION 0,2,0,1
-PRODUCTVERSION 0,2,0,1
+FILEVERSION 0,2,1,1
+PRODUCTVERSION 0,2,1,1
 FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
 FILEFLAGS VS_FF_PRERELEASE
 FILEOS VOS_NT_WINDOWS32
@@ -50,9 +49,9 @@ BEGIN
         BLOCK "041204b0"
         BEGIN
             VALUE "FileDescription", "불씨 Windows 베타"
-            VALUE "FileVersion", "0.2.0-beta.1"
+            VALUE "FileVersion", "0.2.1-beta.1"
             VALUE "ProductName", "불씨"
-            VALUE "ProductVersion", "0.2.0-beta.1"
+            VALUE "ProductVersion", "0.2.1-beta.1"
         END
     END
     BLOCK "VarFileInfo"
