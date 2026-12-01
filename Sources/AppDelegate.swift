@@ -19,6 +19,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.autoenablesItems = false
         menu.addItem(withTitle: stateDescription, action: #selector(toggle), keyEquivalent: "").target = self
         menu.addItem(.separator())
+        let display = menu.addItem(withTitle: "화면도 켜두기", action: #selector(toggleDisplay(_:)), keyEquivalent: "")
+        display.target = self
+        display.state = session.keepsDisplayAwake ? .on : .off
         menu.addItem(withTitle: "타이머 설정…", action: #selector(showTimer), keyEquivalent: "").target = self
         menu.addItem(withTitle: "단축키 설정…", action: #selector(showShortcuts), keyEquivalent: "").target = self
         menu.addItem(.separator())
@@ -68,6 +71,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func toggle() {
         do { try session.toggle() } catch { showError(error) }
+    }
+
+    @objc private func toggleDisplay(_ sender: NSMenuItem) {
+        do {
+            try session.setKeepsDisplayAwake(!session.keepsDisplayAwake)
+            sender.state = session.keepsDisplayAwake ? .on : .off
+        } catch { showError(error) }
     }
 
     private var stateDescription: String {

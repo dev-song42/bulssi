@@ -18,12 +18,45 @@ struct WakeError: LocalizedError {
 }
 
 final class WakeSession {
+    private let defaults: UserDefaults
+    private static let displayKey = "keepsDisplayAwake"
     private var assertion: IOPMAssertionID?
+    private var displayAssertion: IOPMAssertionID?
+    private(set) var keepsDisplayAwake: Bool
     private var timer: Timer?
     private(set) var deadline: Date?
     var isOn: Bool { assertion != nil }
     var onChange: (() -> Void)?
     var onError: ((Error) -> Void)?
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        keepsDisplayAwake = defaults.bool(forKey: Self.displayKey)
+    }
+
+    private func makeAssertion(type: String, reason: String) throws -> IOPMAssertionID {
+        var id = IOPMAssertionID(0)
+        let result = IOPMAssertionCreateWithName(type as CFString,
+            IOPMAssertionLevel(kIOPMAssertionLevelOn), reason as CFString, &id)
+        guard result == kIOReturnSuccess else { throw WakeError() }
+        return id
+    }
+
+    private func updateDisplayAssertion(_ enabled: Bool) throws {
+        if enabled && displayAssertion == nil {
+            displayAssertion = try makeAssertion(type: kIOPMAssertionTypePreventUserIdleDisplaySleep,
+                                                 reason: "불씨 · 화면 켜두기")
+        } else if !enabled, let id = displayAssertion {
+            guard IOPMAssertionRelease(id) == kIOReturnSuccess else { throw WakeError() }
+            displayAssertion = nil
+        }
+    }
+
+    func setKeepsDisplayAwake(_ enabled: Bool) throws {
+        if isOn { try updateDisplayAssertion(enabled) }
+        keepsDisplayAwake = enabled
+        defaults.set(enabled, forKey: Self.displayKey)
+    }
 
     func toggle() throws {
         if isOn { try stop() } else { try start(for: nil) }
@@ -31,13 +64,13 @@ final class WakeSession {
 
     func start(for duration: TimeInterval?) throws {
         if assertion == nil {
-            var id = IOPMAssertionID(0)
-            let result = IOPMAssertionCreateWithName(
-                kIOPMAssertionTypePreventUserIdleSystemSleep as CFString,
-                IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "불씨 · 자동 잠자기 방지" as CFString, &id)
-            guard result == kIOReturnSuccess else { throw WakeError() }
-            assertion = id
+            assertion = try makeAssertion(type: kIOPMAssertionTypePreventUserIdleSystemSleep,
+                                          reason: "불씨 · 자동 잠자기 방지")
+            do { try updateDisplayAssertion(keepsDisplayAwake) }
+            catch {
+                try stop()
+                throw error
+            }
         }
         timer?.invalidate()
         timer = nil
@@ -58,8 +91,12 @@ final class WakeSession {
     }
 
     func stop() throws {
+        try updateDisplayAssertion(false)
         if let id = assertion {
-            guard IOPMAssertionRelease(id) == kIOReturnSuccess else { throw WakeError() }
+            guard IOPMAssertionRelease(id) == kIOReturnSuccess else {
+                try updateDisplayAssertion(keepsDisplayAwake)
+                throw WakeError()
+            }
         }
         assertion = nil
         timer?.invalidate()
@@ -70,6 +107,7 @@ final class WakeSession {
 
     deinit {
         timer?.invalidate()
+        if let id = displayAssertion { IOPMAssertionRelease(id) }
         if let id = assertion { IOPMAssertionRelease(id) }
     }
 }

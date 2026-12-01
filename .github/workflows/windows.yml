@@ -46,6 +46,10 @@ jobs:
         shell: pwsh
         run: python windows/test_shortcut.py (Join-Path $env:RUNNER_TEMP 'bulssi-launch/Bulssi.exe')
 
+      - name: Verify display preference and timer expiry on Windows
+        shell: pwsh
+        run: python windows/test_display.py (Join-Path $env:RUNNER_TEMP 'bulssi-launch/Bulssi.exe')
+
       - uses: actions/upload-artifact@v4
         with:
           name: Bulssi-windows-x64

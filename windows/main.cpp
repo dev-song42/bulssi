@@ -14,7 +14,9 @@ namespace {
 constexpr wchar_t windowClass[] = L"Bulssi.TrayWindow";
 constexpr UINT trayMessage = WM_APP + 1;
 constexpr UINT_PTR clockId = 1;
-enum Command { toggle = 1, setTimer, quit, setShortcut };
+enum Command { toggle = 1, setTimer, quit, setShortcut, toggleDisplay };
+constexpr wchar_t settingsPath[] = L"Software\\Bulssi";
+constexpr wchar_t displayValue[] = L"KeepDisplayAwake";
 
 struct TrayApp {
     HWND window{};
@@ -23,6 +25,7 @@ struct TrayApp {
     HICON logs{};
     std::array<HICON, FLAME_COUNT> flames{};
     bool on = false;
+    bool keepDisplayAwake = false;
     bool animate = true;
     bool modernTray = false;
     unsigned frame = 0;
@@ -100,14 +103,40 @@ struct TrayApp {
         if (window) configureClock(on, deadline != 0);
     }
 
+    void loadDisplayPreference() {
+        DWORD value{}, bytes = sizeof(value);
+        keepDisplayAwake = RegGetValueW(HKEY_CURRENT_USER, settingsPath, displayValue, RRF_RT_REG_DWORD,
+                                        nullptr, &value, &bytes) == ERROR_SUCCESS && value == 1;
+    }
+
+    static bool requestPower(bool enable, bool display) {
+        EXECUTION_STATE flags = ES_CONTINUOUS;
+        if (enable) {
+            flags |= ES_SYSTEM_REQUIRED;
+            if (display) flags |= ES_DISPLAY_REQUIRED;
+        }
+        return SetThreadExecutionState(flags) != 0;
+    }
+
+    void toggleDisplayPreference() {
+        const bool next = !keepDisplayAwake;
+        if (on && !requestPower(true, next)) {
+            MessageBoxW(window, L"화면 유지 상태를 바꾸지 못했어요.", L"불씨", MB_ICONWARNING);
+            return;
+        }
+        keepDisplayAwake = next;
+        const DWORD value = next ? 1 : 0;
+        if (RegSetKeyValueW(HKEY_CURRENT_USER, settingsPath, displayValue, REG_DWORD, &value, sizeof(value)) != ERROR_SUCCESS)
+            MessageBoxW(window, L"이번 실행에 적용했지만 다음 실행을 위해 저장하지 못했어요.", L"불씨", MB_ICONWARNING);
+    }
+
     bool change(bool enable, ULONGLONG durationMinutes = 0) {
         // All power requests and releases run on the same UI thread.
         if (!configureClock(enable, durationMinutes != 0)) {
             MessageBoxW(window, L"타이머를 시작할 수 없습니다.", L"불씨", MB_ICONWARNING);
             return false;
         }
-        const auto flags = enable ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED : ES_CONTINUOUS;
-        if (!SetThreadExecutionState(flags)) {
+        if (!requestPower(enable, keepDisplayAwake)) {
             configureClock(on, deadline != 0);
             MessageBoxW(window, L"자동 절전 방지 상태를 바꾸지 못했습니다.", L"불씨", MB_ICONWARNING);
             return false;
@@ -123,7 +152,7 @@ struct TrayApp {
         if (!on) return;
         if (deadline && GetTickCount64() >= deadline) {
             // Avoid nested expiration messages if Windows presents a release error.
-            if (SetThreadExecutionState(ES_CONTINUOUS)) {
+            if (requestPower(false, false)) {
                 on = false;
                 deadline = 0;
                 configureClock(false, false);
@@ -205,6 +234,8 @@ void showMenu(POINT point) {
     if (!menu) return;
     AppendMenuW(menu, MF_STRING, toggle, app.menuStatus().c_str());
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING | (app.keepDisplayAwake ? MF_CHECKED : MF_UNCHECKED),
+                toggleDisplay, L"화면도 켜두기");
     AppendMenuW(menu, MF_STRING, setTimer, L"타이머 설정…");
     AppendMenuW(menu, MF_STRING, setShortcut, L"단축키 설정…");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -219,6 +250,7 @@ void showMenu(POINT point) {
 
 void handleCommand(UINT command) {
     switch (command) {
+        case toggleDisplay: app.toggleDisplayPreference(); break;
         case setShortcut: showShortcutSettings(app.window, app.instance); break;
         case toggle: app.change(!app.on); break;
         case setTimer: DialogBoxW(app.instance, MAKEINTRESOURCEW(ID_TIMER_DIALOG),
@@ -291,6 +323,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     app.window = CreateWindowExW(WS_EX_TOOLWINDOW, windowClass, L"불씨", WS_POPUP,
                                  0, 0, 0, 0, nullptr, nullptr, instance, nullptr);
     if (!app.window) return 1;
+    app.loadDisplayPreference();
     restoreShortcut(app.window);
     app.taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     app.refreshAnimationSetting();
