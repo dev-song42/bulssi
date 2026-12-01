@@ -8,8 +8,8 @@
 
 - **[Mac 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)**<br>
   Apple Silicon(M 시리즈) · macOS 13 이상 · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/latest)
-- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.3.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
-  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.3.0-windows-beta.1)
+- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.4.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
+  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.4.0-windows-beta.1)
 
 ## 설치와 첫 실행
 
@@ -32,7 +32,7 @@
 2. 폴더 안의 **Bulssi.exe**를 더블클릭하세요. 처음에는 꺼진 상태로 시작합니다.
 3. 작업 표시줄 시계 옆에서 장작 아이콘을 찾으세요. 보이지 않으면 **숨겨진 아이콘 표시(⌃)**를 열어 보세요.
 
-Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Windows 환경에서 배포 ZIP을 풀어 앱 실행과 전역 단축키의 켜기·끄기, 재실행 후 복원을 확인했습니다. 실제 Windows 노트북의 화면 잠금·절전 동작은 아직 검증하지 않았습니다.
+Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Windows 환경에서 배포 ZIP을 풀어 실행한 뒤, 전역 단축키와 화면 유지 옵션을 검사하고 타이머가 끝나면 유지 요청이 해제되는 것을 확인했습니다. 실제 Windows 노트북의 화면 잠금·절전 동작은 아직 검증하지 않았습니다.
 
 ## 사용법
 
@@ -41,6 +41,13 @@ Windows 배포본은 코드 서명되지 않았습니다. GitHub Actions의 Wind
 - **시간을 정해 둘 때** — 우클릭 → **타이머 설정…**에서 시간과 분을 입력하고 **시작**을 누르세요. 시간이 다 되면 자동으로 꺼지고, 도중에 직접 끄면 타이머도 취소됩니다.
 
 남은 시간은 **Mac에서는 모닥불 아래**, **Windows에서는 아이콘 위에 마우스를 올리거나 우클릭**하면 보여요. `01:30`은 1시간 30분을 뜻하고, 마지막 1분은 `00:01`로 표시됩니다. 종료 시각은 두 플랫폼 모두 우클릭 메뉴에서 확인할 수 있어요.
+
+### 화면도 켜두기
+
+기본값에서는 불씨가 켜져 있어도 화면은 평소처럼 자동으로 꺼져요. 외부 모니터 등 사용 중인 화면을 계속 켜두려면 **불씨 아이콘 우클릭 → 화면도 켜두기**를 체크하세요.
+
+- 불씨가 이미 켜져 있으면 즉시 적용돼요. 체크를 풀면 타이머와 잠자기 방지는 그대로 작동하고 화면은 다시 자동으로 꺼질 수 있어요.
+- 불씨를 끄거나 타이머가 끝나면 화면 유지도 함께 끝나요. 체크한 선택은 다음에 불씨를 켜거나 앱을 다시 실행해도 기억해요.
 
 ### 단축키로 켜고 끄기
 
