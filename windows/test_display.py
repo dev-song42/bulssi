@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from test_shortcut import WM_CLOSE, OPEN_TIMER, OK, api, command, find_window, pid, post, text, wait
+from test_shortcut import WM_CLOSE, OPEN_TIMER, OK, api, command, find_window, get_child, pid, post, send, text, wait
 
 TOGGLE, KEEP_DISPLAY = 1, 5
 set_int = api("SetDlgItemInt", w.BOOL, w.HWND, ct.c_int, w.UINT, w.BOOL)
@@ -74,9 +74,17 @@ def exercise(exe):
         check_requests(False, False)
         command(tray, OPEN_TIMER)
         timer = wait(lambda: find_window("#32770", "불씨 타이머"), "timer dialog")
+        minutes = wait(lambda: get_child(timer, 202), "minutes input")
+        def input_text():
+            buffer = ct.create_unicode_buffer(16)
+            send(minutes, 0x000D, len(buffer), ct.addressof(buffer))  # WM_GETTEXT
+            return buffer.value
+        wait(lambda: input_text() == "30", "timer dialog initialization")
         assert set_int(timer, 202, 1, False)
+        assert input_text() == "1", "minutes input did not change"
         command(timer, OK)
-        wait(lambda: "남음" in text(tray), "one-minute timer")
+        wait(lambda: "남음" in text(tray), "timer start")
+        assert "00:01" in text(tray), f"Expected a one-minute timer, got {text(tray)!r}"
         check_requests(True, True)
         command(tray, KEEP_DISPLAY)
         check_requests(True, False)
@@ -84,7 +92,7 @@ def exercise(exe):
         check_requests(True, True)
         deadline = time.monotonic() + 68
         while "꺼짐" not in text(tray):
-            assert time.monotonic() < deadline, "timer did not expire"
+            assert time.monotonic() < deadline, f"Timer did not expire: {text(tray)!r}"
             time.sleep(0.25)
         check_requests(False, False)
 
