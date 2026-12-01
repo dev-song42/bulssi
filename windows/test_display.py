@@ -1,16 +1,14 @@
 """Check the packaged app's power requests on the English Windows Actions image."""
 import ctypes as ct
-from ctypes import wintypes as w
 from contextlib import contextmanager
 from pathlib import Path
 import subprocess
 import sys
 import time
 
-from test_shortcut import WM_CLOSE, OPEN_TIMER, OK, api, command, find_window, get_child, pid, post, send, text, wait
+from test_shortcut import WM_CLOSE, OPEN_TIMER, OK, command, find_window, get_child, pid, post, send, text, wait
 
 TOGGLE, KEEP_DISPLAY = 1, 5
-set_int = api("SetDlgItemInt", w.BOOL, w.HWND, ct.c_int, w.UINT, w.BOOL)
 
 
 @contextmanager
@@ -80,8 +78,9 @@ def exercise(exe):
             send(minutes, 0x000D, len(buffer), ct.addressof(buffer))  # WM_GETTEXT
             return buffer.value
         wait(lambda: input_text() == "30", "timer dialog initialization")
-        assert set_int(timer, 202, 1, False)
-        assert input_text() == "1", "minutes input did not change"
+        send(minutes, 0x00B1, 0, -1)  # EM_SETSEL: select the existing value
+        send(minutes, 0x0102, ord("1"), 0)  # WM_CHAR: type in the edit control
+        assert input_text() == "1", f"Expected one minute in the input, got {input_text()!r}"
         command(timer, OK)
         wait(lambda: "남음" in text(tray), "timer start")
         assert "00:01" in text(tray), f"Expected a one-minute timer, got {text(tray)!r}"
