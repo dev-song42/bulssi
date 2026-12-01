@@ -8,8 +8,8 @@
 
 - **[Mac 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/latest/download/Bulssi.zip)**<br>
   Apple Silicon(M 시리즈) · macOS 13 이상 · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/latest)
-- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.4.0-windows-beta.1/Bulssi-windows-x64.zip)**<br>
-  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.4.0-windows-beta.1)
+- **[Windows 다운로드 (.zip)](https://github.com/dev-song42/bulssi/releases/download/v0.4.1/Bulssi-windows-x64.zip)**<br>
+  Windows 11 x64 (Intel·AMD) · [릴리스 노트](https://github.com/dev-song42/bulssi/releases/tag/v0.4.1)
 
 ## 설치와 첫 실행
 
