@@ -10,12 +10,7 @@ final class TimerPanel: NSPanel, NSTextFieldDelegate {
         super.init(contentRect: NSRect(x: 0, y: 0, width: 227, height: 157),
                    styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         title = "불씨 타이머"
-        backgroundColor = NSColor(name: nil) { appearance in
-            if appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua {
-                return NSColor(srgbRed: 0.19, green: 0.16, blue: 0.14, alpha: 1)
-            }
-            return NSColor(srgbRed: 1.0, green: 0.95, blue: 0.90, alpha: 1)
-        }
+        backgroundColor = .windowBackgroundColor
         isReleasedWhenClosed = false
         hidesOnDeactivate = false
         isMovableByWindowBackground = true

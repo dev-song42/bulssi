@@ -1,5 +1,4 @@
 #include <windows.h>
-#include <commctrl.h>
 #include <shellapi.h>
 #include <windowsx.h>
 
@@ -176,33 +175,7 @@ bool readNumber(HWND dialog, int id, unsigned& value) {
     return true;
 }
 
-COLORREF timerBackground() {
-    HIGHCONTRASTW contrast{};
-    contrast.cbSize = sizeof(contrast);
-    if (SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
-        (contrast.dwFlags & HCF_HIGHCONTRASTON)) return CLR_DEFAULT;
-
-    DWORD light = 1, size = sizeof(light);
-    const auto result = RegGetValueW(HKEY_CURRENT_USER,
-        L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
-        L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &size);
-    return result == ERROR_SUCCESS && !light ? RGB(48, 41, 36) : RGB(255, 242, 230);
-}
-
 INT_PTR CALLBACK timerDialog(HWND dialog, UINT message, WPARAM wp, LPARAM) {
-    if (message == WM_INITDIALOG || message == WM_SETTINGCHANGE || message == WM_THEMECHANGED) {
-        SetWindowLongPtrW(dialog, DWLP_USER, timerBackground());
-        if (message != WM_INITDIALOG) InvalidateRect(dialog, nullptr, TRUE);
-    }
-    if (message == WM_CTLCOLORDLG || message == WM_CTLCOLORSTATIC) {
-        const auto color = static_cast<COLORREF>(GetWindowLongPtrW(dialog, DWLP_USER));
-        if (color == CLR_DEFAULT) return FALSE;
-        const auto dc = reinterpret_cast<HDC>(wp);
-        SetDCBrushColor(dc, color);
-        SetBkColor(dc, color);
-        SetTextColor(dc, GetRValue(color) < 128 ? RGB(245, 237, 232) : RGB(52, 44, 39));
-        return reinterpret_cast<INT_PTR>(GetStockObject(DC_BRUSH));
-    }
     if (message == WM_INITDIALOG) {
         SendDlgItemMessageW(dialog, ID_HOURS, EM_SETLIMITTEXT, 7, 0);
         SendDlgItemMessageW(dialog, ID_MINUTES, EM_SETLIMITTEXT, 7, 0);
