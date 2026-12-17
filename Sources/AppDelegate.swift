@@ -11,8 +11,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let flames = (0..<FlameIcon.frameCount).map { FlameIcon.image(frame: $0) }
     private var displayedFlames: [NSImage] = []
     private var countdownTick: Timer?
-    private var animation: Timer?
-    private var frame = 0
+    private let animator = FlameAnimator(frameCount: FlameIcon.frameCount)
+    private var screensAsleep = false
+    private var screenLocked = false
+    private static let screenLockedName = Notification.Name("com.apple.screenIsLocked")
+    private static let screenUnlockedName = Notification.Name("com.apple.screenIsUnlocked")
 
     private(set) lazy var statusMenu: NSMenu = {
         let menu = NSMenu()
@@ -49,15 +52,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         catch { shortcutError = error.localizedDescription }
         session.onChange = { [weak self] in self?.refresh() }
         session.onError = { [weak self] in self?.showError($0) }
+        animator.onFrame = { [weak self] in
+            guard let self else { return }
+            self.item.button?.image = self.displayedFlames[$0]
+        }
         let workspace = NSWorkspace.shared.notificationCenter
         workspace.addObserver(self, selector: #selector(woke), name: NSWorkspace.didWakeNotification, object: nil)
         workspace.addObserver(self, selector: #selector(refresh), name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
+        for name in [NSWorkspace.screensDidSleepNotification, NSWorkspace.screensDidWakeNotification] {
+            workspace.addObserver(self, selector: #selector(screenChanged(_:)), name: name, object: nil)
+        }
+        for name in [Self.screenLockedName, Self.screenUnlockedName] {
+            DistributedNotificationCenter.default().addObserver(self, selector: #selector(screenChanged(_:)), name: name, object: nil)
+        }
         refresh()
     }
 
     @objc private func woke() {
         session.expireIfDue()
         refresh()
+    }
+
+    /// Nobody sees the menu bar while the screens sleep or the session is locked, so the flame rests;
+    /// it plays again briefly when the screen comes back.
+    @objc private func screenChanged(_ note: Notification) {
+        switch note.name {
+        case NSWorkspace.screensDidSleepNotification: screensAsleep = true
+        case NSWorkspace.screensDidWakeNotification: screensAsleep = false
+        case Self.screenLockedName: screenLocked = true
+        default: screenLocked = false
+        }
+        let hidden = screensAsleep || screenLocked
+        guard hidden != animator.isHidden else { return }
+        animator.isHidden = hidden
+        if !hidden { refresh() }
     }
 
     @objc private func clicked(_ button: NSStatusBarButton) {
@@ -93,22 +121,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func refresh() {
         guard let button = item?.button else { return }
-        animation?.invalidate()
-        animation = nil
-        frame = 0
+        animator.stop()
         statusMenu.items[0].title = session.deadline == nil ? stateDescription : "켜짐 · \(stateDescription)"
         updateCountdown()
         button.toolTip = "불씨 · \(stateDescription)\n클릭: 켜기/끄기 · 우클릭: 메뉴"
         button.setAccessibilityLabel("불씨 · \(stateDescription)")
         guard session.isOn, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        let timer = Timer(timeInterval: 0.12, repeats: true) { [weak self] _ in
-            guard let self else { return }
-            self.frame = (self.frame + 1) % self.flames.count
-            self.item.button?.image = self.displayedFlames[self.frame]
-        }
-        timer.tolerance = 0.025
-        RunLoop.main.add(timer, forMode: .common)
-        animation = timer
+        animator.play()
     }
 
     private func updateCountdown() {
@@ -117,14 +136,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let deadline = session.deadline else {
             displayedFlames = flames
             item.length = NSStatusItem.squareLength
-            item.button?.image = session.isOn ? flames[frame] : logs
+            item.button?.image = session.isOn ? flames[animator.frame] : logs
             return
         }
 
         let minutes = max(0, Int(ceil(deadline.timeIntervalSinceNow / 60)))
         let label = FlameIcon.countdownText(minutes: minutes)
         displayedFlames = flames.map { FlameIcon.withCountdown($0, label: label) }
-        let image = displayedFlames[frame]
+        let image = displayedFlames[animator.frame]
         item.length = image.size.width + 12
         item.button?.image = image
         guard minutes > 0 else { return }
@@ -155,9 +174,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.runModal()
     }
     func applicationWillTerminate(_ notification: Notification) {
-        animation?.invalidate()
+        animator.stop()
         countdownTick?.invalidate()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
+        DistributedNotificationCenter.default().removeObserver(self)
         session.onChange = nil
         try? session.stop()
     }
